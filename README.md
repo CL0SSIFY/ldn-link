@@ -50,6 +50,21 @@ Two keys make cross-generation work:
 
 ---
 
+## What works
+
+LDN Link just provides the network — each game or app does its own LAN over it. What rides it well:
+
+- **Xbox System Link titles** (via Switch recomp ports). System Link discovers peers by UDP
+  broadcast on the local subnet, which is exactly what routes over the link. **Confirmed
+  console-to-console with no router or laptop:** Call of Duty (Black Ops II, MW2, Advanced
+  Warfare), Halo. Any System Link-capable port is a candidate.
+- **Jak X: Combat Racing** (OpenGOAL) — confirmed.
+- **Broadcast-based IP LAN in general** is the sweet spot — e.g. RetroArch netplay and the
+  Doom/Quake-era ports use the same discovery model (not yet tested, but expected to work).
+
+Per-app caveat: a game that refuses LAN unless it sees a "real" internet/Wi-Fi connection may
+ignore the link. Discovery by broadcast or direct IP is what works.
+
 ## Repository layout
 
 ```
