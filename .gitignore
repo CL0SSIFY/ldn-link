@@ -1,0 +1,25 @@
+# build artifacts
+build/
+out/
+*.o
+*.d
+*.elf
+*.lst
+*.map
+*.nacp
+*.npdm
+# built modules / overlays (ship via Releases, not git)
+*.nso
+*.nsp
+*.ovl
+*.zip
+dist-switch1/
+dist-switch2/
+ldn-link.nso
+# vendored overlay dependency (fetch per README)
+overlay/lib/
+# superseded experiment code
+source/main.cpp
+nx1-join/
+# internal dev notes (not for the public repo)
+NOTES.md
