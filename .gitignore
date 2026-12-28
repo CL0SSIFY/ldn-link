@@ -23,3 +23,5 @@ source/main.cpp
 nx1-join/
 # internal dev notes (not for the public repo)
 NOTES.md
+# local builds, console backups and logs
+releases-local/

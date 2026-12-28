@@ -4,6 +4,7 @@
 // The module holds a laptop-free local-wireless (LDN) network so unmodified LAN games can use it.
 //
 //   Mode    - \uE0E0 picks Off / Host / Client. Writes sdmc:/ldn-link/role.txt; the module polls it.
+//   Max     - \uE0E0 switches between 4 and 8 consoles. Writes sdmc:/ldn-link/max.txt; the host uses it.
 //   Status  - this console's state and local-wireless IP, refreshed from sdmc:/ldn-link/status.txt.
 //   Peers   - the other consoles on the network, by IP.
 //
@@ -24,6 +25,7 @@ namespace {
 
 constexpr const char* kDir    = "sdmc:/ldn-link";
 constexpr const char* kRole   = "sdmc:/ldn-link/role.txt";
+constexpr const char* kMax    = "sdmc:/ldn-link/max.txt";
 constexpr const char* kStatus = "sdmc:/ldn-link/status.txt";
 
 struct Status {
@@ -40,6 +42,21 @@ void writeRole(const char* r) {
     mkdir(kDir, 0777);
     FILE* f = std::fopen(kRole, "w");
     if (f) { std::fputs(r, f); std::fclose(f); }
+}
+
+// How many consoles the host allows: 4 or 8 (default).
+int readMax() {
+    FILE* f = std::fopen(kMax, "r");
+    if (!f) return 8;
+    const int c = std::fgetc(f);
+    std::fclose(f);
+    return c == '4' ? 4 : 8;
+}
+
+void writeMax(int n) {
+    mkdir(kDir, 0777);
+    FILE* f = std::fopen(kMax, "w");
+    if (f) { std::fputs(n == 4 ? "4" : "8", f); std::fclose(f); }
 }
 
 Status readStatus() {
@@ -72,6 +89,7 @@ class LdnGui : public tsl::Gui {
     tsl::elm::ListItem* m_off = nullptr;
     tsl::elm::ListItem* m_host = nullptr;
     tsl::elm::ListItem* m_client = nullptr;
+    tsl::elm::ListItem* m_max = nullptr;
     tsl::elm::ListItem* m_state = nullptr;
     tsl::elm::ListItem* m_svc = nullptr;
     tsl::elm::ListItem* m_ip = nullptr;
@@ -84,6 +102,7 @@ class LdnGui : public tsl::Gui {
         m_off->setValue(roleTick(s.role, "off"));
         m_host->setValue(roleTick(s.role, "host"));
         m_client->setValue(roleTick(s.role, "client"));
+        m_max->setValue(readMax() == 4 ? "up to 4" : "up to 8");
         const bool up = s.state == "hosting" || s.state == "joined";
         m_state->setValue(s.state, !up);
         m_svc->setValue(s.service, s.service == "none");
@@ -111,6 +130,16 @@ public:
         m_client = new tsl::elm::ListItem("Client  (join the network)", "");
         m_client->setClickListener([this](u64 k) { if (k & KEY_A) { writeRole("client"); return true; } return false; });
         list->addItem(m_client);
+
+        list->addItem(new tsl::elm::CategoryHeader("Host setting  \uE0E0 change"));
+        m_max = new tsl::elm::ListItem("Max consoles", "");
+        m_max->setClickListener([this](u64 k) {
+            if (!(k & KEY_A)) return false;
+            writeMax(readMax() == 4 ? 8 : 4);
+            m_max->setValue(readMax() == 4 ? "up to 4" : "up to 8");
+            return true;
+        });
+        list->addItem(m_max);
 
         list->addItem(new tsl::elm::CategoryHeader("Status"));
         m_state = new tsl::elm::ListItem("State", "...", true);          list->addItem(m_state);

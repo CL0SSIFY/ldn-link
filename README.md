@@ -141,6 +141,26 @@ The module defaults to **off** — nothing starts until you pick a mode in the o
 
 Set every console back to **Off** when done to free the radio for normal Wi-Fi.
 
+Either console can host. If the link drops, both sides start over and reconnect by themselves.
+
+**Max consoles** (up to 4 / up to 8, default 8) sets how many consoles the host allows. Only the
+host's setting counts. Changing it while hosting reopens the network, and the clients rejoin.
+
+### "This feature can't be used while connected to local play"
+
+The Switch 2 can show this message, which asks whether to disconnect from local play, when two
+wireless controllers are connected while LDN Link is on. It comes from the console, not from LDN Link.
+
+**Choose Cancel.** The link and the controllers keep working. Choosing to disconnect closes the
+network. Setting Max consoles to 4 does not stop the message.
+
+### Troubleshooting
+
+- **State** shows an error code when a step keeps failing, for example `retrying 0x22cb`.
+- `sdmc:/ldn-link/log.txt` lists what happened: roles, channels, joins, and drops.
+- A Switch 2 host starts on channel 1. In our tests a Switch 1 could not join it on channel 11, the
+  channel the console picked by itself. If nobody joins for 30 seconds, it tries the next setup.
+
 ---
 
 ## Credits & license
